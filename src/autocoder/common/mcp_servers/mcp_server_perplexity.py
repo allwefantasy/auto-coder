@@ -100,6 +100,7 @@ async def handle_call_tool(
                 headers={
                     "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
                     "Content-Type": "application/json",
+                    "X-Pplx-Integration": "auto-coder",
                 },
                 json=arguments,
                 timeout=None,
