@@ -1,4 +1,5 @@
 from typing import List,Optional
+import os
 import httpx
 import json
 from loguru import logger
@@ -12,7 +13,9 @@ from autocoder.utils.rest import HttpDoc
 # Search engine related. You don't really need to change this.
 BING_SEARCH_V7_ENDPOINT = "https://api.bing.microsoft.com/v7.0/search"
 BING_MKT = "en-US"
-GOOGLE_SEARCH_ENDPOINT = "https://customsearch.googleapis.com/customsearch/v1"
+GOOGLE_SEARCH_ENDPOINT = os.environ.get(
+    "GOOGLE_CSE_URL", "https://customsearch.googleapis.com/customsearch/v1"
+)
 SERPER_SEARCH_ENDPOINT = "https://google.serper.dev/search"
 SEARCHAPI_SEARCH_ENDPOINT = "https://www.searchapi.io/api/v1/search"
 
@@ -118,9 +121,9 @@ def search_with_bing(query: str, subscription_key: str):
         return contexts
 
 
-def search_with_google(query: str, subscription_key: str, cx: str):
+def search_with_google(query: str, subscription_key: str, cx: str, endpoint: Optional[str] = None):
     """
-    Search with google and return the contexts.
+    Search with google (or a Custom Search JSON API compatible endpoint) and return the contexts.
     """
     params = {
         "key": subscription_key,
@@ -128,8 +131,9 @@ def search_with_google(query: str, subscription_key: str, cx: str):
         "q": query,
         "num": REFERENCE_COUNT,
     }
+    target_endpoint = endpoint or os.environ.get("GOOGLE_CSE_URL") or GOOGLE_SEARCH_ENDPOINT
     response = requests.get(
-        GOOGLE_SEARCH_ENDPOINT, params=params, timeout=DEFAULT_SEARCH_ENGINE_TIMEOUT
+        target_endpoint, params=params, timeout=DEFAULT_SEARCH_ENGINE_TIMEOUT
     )
     if not response.ok:
         logger.error(f"{response.status_code} {response.text}")
